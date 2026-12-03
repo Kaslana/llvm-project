@@ -161,7 +161,16 @@ typedef struct user_fpregs elf_fpregset_t;
 # include <sys/procfs.h>
 #endif
 #include <sys/user.h>
-#include <sys/ustat.h>
+#if defined(__has_include) && __has_include(<sys/ustat.h>)
+# include <sys/ustat.h>
+#else
+struct ustat {
+  unsigned long f_tfree;
+  unsigned long f_tinode;
+  char f_fname[6];
+  char f_fpack[6];
+};
+#endif
 #include <linux/cyclades.h>
 #include <linux/if_eql.h>
 #include <linux/if_plip.h>

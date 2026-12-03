@@ -492,12 +492,12 @@ PythonString::GetString() const
     if (!IsValid())
         return llvm::StringRef();
 
+#if PY_MAJOR_VERSION >= 3
+    Py_ssize_t size;
+    const char *c = PyUnicode_AsUTF8AndSize(m_py_obj, &size);
+#else
     Py_ssize_t size;
     char *c;
-
-#if PY_MAJOR_VERSION >= 3
-    c = PyUnicode_AsUTF8AndSize(m_py_obj, &size);
-#else
     PyString_AsStringAndSize(m_py_obj, &c, &size);
 #endif
     return llvm::StringRef(c, size);

@@ -279,19 +279,19 @@ void InitializePlatform() {
 // Extract file descriptors passed to glibc internal __res_iclose function.
 // This is required to properly "close" the fds, because we do not see internal
 // closes within glibc. The code is a pure hack.
-int ExtractResolvFDs(void *state, int *fds, int nfd) {
 #if SANITIZER_LINUX && !SANITIZER_ANDROID
+int ExtractResolvFDs(void *st, int *fds, int nfd) {
   int cnt = 0;
-  struct __res_state *statp = (struct __res_state*)state;
+  res_state statp = (res_state)st;
   for (int i = 0; i < MAXNS && cnt < nfd; i++) {
     if (statp->_u._ext.nsaddrs[i] && statp->_u._ext.nssocks[i] != -1)
       fds[cnt++] = statp->_u._ext.nssocks[i];
   }
   return cnt;
-#else
-  return 0;
-#endif
 }
+#else
+int ExtractResolvFDs(void *st, int *fds, int nfd) { return 0; }
+#endif
 
 // Extract file descriptors passed via UNIX domain sockets.
 // This is requried to properly handle "open" of these fds.

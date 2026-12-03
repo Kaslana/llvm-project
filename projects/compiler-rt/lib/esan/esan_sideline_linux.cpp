@@ -12,6 +12,13 @@
 // Support for a separate or "sideline" tool thread on Linux.
 //===----------------------------------------------------------------------===//
 
+#ifndef _XOPEN_SOURCE
+# define _XOPEN_SOURCE 700
+#endif
+#ifndef _GNU_SOURCE
+# define _GNU_SOURCE 1
+#endif
+
 #include "sanitizer_common/sanitizer_platform.h"
 #if SANITIZER_LINUX
 
@@ -21,6 +28,7 @@
 #include "sanitizer_common/sanitizer_linux.h"
 #include <errno.h>
 #include <sched.h>
+#include <signal.h>
 #include <sys/prctl.h>
 #include <sys/signal.h>
 #include <sys/time.h>
@@ -74,7 +82,8 @@ int SidelineThread::runSideline(void *Arg) {
   SigAltStack.ss_sp = StackMap.data();
   SigAltStack.ss_size = SigAltStackSize;
   SigAltStack.ss_flags = 0;
-  internal_sigaltstack(&SigAltStack, nullptr);
+  // internal_sigaltstack(&SigAltStack, nullptr);
+  internal_sigaltstack((const struct sigaltstack*)&SigAltStack, nullptr);
 
   // We inherit the signal mask from the app thread.  In case
   // we weren't created at init time, we ensure the mask is empty.
