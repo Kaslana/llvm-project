@@ -1,4 +1,4 @@
-.pc
 __pycache__
+build
 projects/openmp/runtime/exports/common/include/omp.h
 projects/openmp/runtime/exports/lin_32e/lib/libomp.so
